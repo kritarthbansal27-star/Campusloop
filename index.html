@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>CampusLoop</title>
+
+<style>
+body {
+  font-family: 'Segoe UI';
+  margin:0;
+  background:#eef4ff;
+}
+
+header {
+  background:#0d6efd;
+  color:white;
+  padding:15px;
+  text-align:center;
+}
+
+nav {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  background:white;
+  padding:10px;
+  box-shadow:0 2px 10px rgba(0,0,0,0.1);
+}
+
+nav button {
+  margin:5px;
+  padding:10px 15px;
+  border:none;
+  background:#0d6efd;
+  color:white;
+  border-radius:20px;
+  cursor:pointer;
+}
+
+.page { display:none; padding:20px; }
+.active { display:block; }
+
+.search-bar {
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  border-radius:10px;
+  border:1px solid #ccc;
+}
+
+.products {
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+  gap:15px;
+}
+
+.card {
+  background:white;
+  padding:10px;
+  border-radius:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.card img {
+  width:100%;
+  height:120px;
+  object-fit:cover;
+  border-radius:10px;
+}
+
+button.add {
+  background:#0d6efd;
+  color:white;
+  border:none;
+  padding:8px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.cart-item {
+  background:white;
+  padding:10px;
+  margin:5px;
+  border-radius:10px;
+}
+
+.chat-box {
+  height:250px;
+  overflow-y:auto;
+  background:white;
+  padding:10px;
+  border-radius:10px;
+}
+
+.msg { padding:8px; margin:5px; border-radius:10px; width:fit-content; }
+.buyer { background:#cce5ff; margin-left:auto; }
+.seller { background:#e2e2e2; }
+
+input, textarea {
+  width:100%;
+  padding:8px;
+  margin:5px 0;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>CampusLoop</h1>
+<p>By Students, For Students</p>
+</header>
+
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('buy')">Buy</button>
+<button onclick="showPage('sell')">Sell</button>
+<button onclick="showPage('cart')">Cart</button>
+<button onclick="showPage('chat')">Chat</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<h2>Welcome to CampusLoop</h2>
+<p>Your student marketplace for everything 📚👕🎧</p>
+</div>
+
+<!-- BUY -->
+<div id="buy" class="page">
+<h2>Browse Products</h2>
+
+<input class="search-bar" placeholder="Search products..." onkeyup="searchProduct(this.value)">
+
+<div class="products" id="products"></div>
+</div>
+
+<!-- CART -->
+<div id="cart" class="page">
+<h2>Your Cart</h2>
+<div id="cartItems"></div>
+<h3 id="total"></h3>
+<button onclick="showPage('order')">Place Order</button>
+</div>
+
+<!-- ORDER -->
+<div id="order" class="page">
+<h2>Place Order</h2>
+<input placeholder="Name">
+<input placeholder="Address">
+<button onclick="alert('Order Placed!')">Confirm</button>
+</div>
+
+<!-- SELL -->
+<div id="sell" class="page">
+<h2>Sell Product</h2>
+<input placeholder="Product Name">
+<input placeholder="Price">
+<textarea placeholder="Description"></textarea>
+<button onclick="alert('Product Listed!')">Submit</button>
+</div>
+
+<!-- CHAT -->
+<div id="chat" class="page">
+<h2>Chat</h2>
+<div class="chat-box" id="chatBox"></div>
+<input id="msgInput" placeholder="Type message...">
+<button onclick="sendMsg()">Send</button>
+</div>
+
+<script>
+
+let cart = [];
+let products = [
+{name:"NCERT Class 12 Books", price:600, img:"https://via.placeholder.com/200"},
+{name:"NCERT Class 11 Books", price:500, img:"https://via.placeholder.com/200"},
+{name:"School Uniform XYZ", price:700, img:"https://via.placeholder.com/200"},
+{name:"Calculator", price:300, img:"https://via.placeholder.com/200"},
+{name:"Notes Bundle", price:200, img:"https://via.placeholder.com/200"},
+{name:"Backpack", price:500, img:"https://via.placeholder.com/200"},
+{name:"Headphones", price:800, img:"https://via.placeholder.com/200"},
+{name:"Water Bottle", price:150, img:"https://via.placeholder.com/200"},
+{name:"Shoes", price:400, img:"https://via.placeholder.com/200"},
+{name:"Notebook Pack", price:300, img:"https://via.placeholder.com/200"}
+];
+
+function displayProducts(list){
+let container=document.getElementById("products");
+container.innerHTML="";
+list.forEach(p=>{
+container.innerHTML+=`
+<div class="card">
+<img src="${p.img}">
+<h4>${p.name}</h4>
+<p>₹${p.price}</p>
+<button class="add" onclick="addToCart(${p.price},'${p.name}')">Add</button>
+</div>`;
+});
+}
+
+displayProducts(products);
+
+function searchProduct(val){
+let filtered=products.filter(p=>p.name.toLowerCase().includes(val.toLowerCase()));
+displayProducts(filtered);
+}
+
+function addToCart(price,name){
+cart.push(price);
+updateCart(name,price);
+}
+
+function updateCart(name,price){
+let div=document.getElementById("cartItems");
+div.innerHTML+=`<div class="cart-item">${name} - ₹${price}</div>`;
+let total=cart.reduce((a,b)=>a+b,0);
+document.getElementById("total").innerText="Total: ₹"+total;
+}
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+function sendMsg(){
+let input=document.getElementById("msgInput");
+let text=input.value;
+if(text==="") return;
+
+let box=document.getElementById("chatBox");
+
+box.innerHTML+=`<div class="msg buyer">${text}</div>`;
+input.value="";
+
+setTimeout(()=>{
+box.innerHTML+=`<div class="msg seller">Okay! I’ll update you.</div>`;
+},1000);
+}
+
+</script>
+
+</body>
+</html>
